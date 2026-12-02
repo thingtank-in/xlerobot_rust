@@ -1,0 +1,14 @@
+[package]
+name = "xlerobot_bench"
+description = "Bus rate, loop jitter, CPU and memory on the Jetson: rustypot from Rust against the Python numbers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+xlerobot_bus = { path = "../xlerobot_bus" }

@@ -1,0 +1,14 @@
+[package]
+name = "policy_runner"
+description = "Run an ONNX policy behind a declared observation contract: input sources, scaling, action history, rate, trained delay range"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+toml.workspace = true

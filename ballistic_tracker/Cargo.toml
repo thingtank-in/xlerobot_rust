@@ -1,0 +1,12 @@
+[package]
+name = "ballistic_tracker"
+description = "Track a flying object from timestamped detections (Kalman filter with gravity) and predict where and when it crosses a plane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true

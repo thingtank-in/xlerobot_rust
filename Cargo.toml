@@ -1,0 +1,42 @@
+# Workspace root for the XLeRobot runtime.
+#
+# One crate per job, matching the crate table in docs/design/architecture.md. The generic crates
+# (ballistic_tracker, policy_runner, sim_gate) must build without the xlerobot_* ones: that is the
+# rule that lets them be released on their own (docs/design/release-plan.md).
+[workspace]
+resolver = "3"
+members = [
+    "xlerobot_robot",
+    "xlerobot_bus",
+    "xlerobot_camera",
+    "ball_perception",
+    "ballistic_tracker",
+    "xlerobot_kinematics",
+    "policy_runner",
+    "sim_gate",
+    "coordinator",
+    "sim_backend",
+    "xlerobot_bench",
+    "xlerobot_runtime",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/thingtank-in/xlerobot_rust"
+authors = ["PrinceP"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.9"
+rustypot = "1.16"
+serialport = { version = "4.7", default-features = false }
+
+[profile.release]
+lto = true
+codegen-units = 1

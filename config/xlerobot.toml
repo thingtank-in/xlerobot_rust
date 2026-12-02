@@ -1,0 +1,21 @@
+# XLeRobot runtime settings. Paths resolve on the robot computer (the Jetson Orin).
+calibration = "~/.cache/huggingface/lerobot/calibration/robots/xlerobot/xlerobot_3wheel.json"
+rate_hz = 30.0
+
+[safety]
+max_temp_c = 65          # the left shoulder tripped its cut-out at 71 C holding a pose
+home_tolerance_deg = 5.0 # refuse to start if a joint cannot reach home
+
+# Which port carries what (docs/robot/xlerobot.md). Cameras by USB path: all three report the
+# same serial number.
+[arms.left]
+port = "/dev/ttyACM0"      # arm ids 1-6 + head motors 7-8
+calib_prefix = "left_arm_"
+bus_marker_id = 7
+camera = "/dev/v4l/by-path/platform-3610000.usb-usb-0:2.4:1.0-video-index0"
+
+[arms.right]
+port = "/dev/ttyACM1"      # arm ids 1-6 + base wheels 7-9, held stopped
+calib_prefix = "right_arm_"
+bus_marker_id = 9
+camera = "/dev/v4l/by-path/platform-3610000.usb-usb-0:2.2:1.0-video-index0"

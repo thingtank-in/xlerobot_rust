@@ -1,0 +1,12 @@
+[package]
+name = "coordinator"
+description = "Per-arm state machine, ball ownership and policy selection for two-arm tasks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true

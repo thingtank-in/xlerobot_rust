@@ -1,0 +1,12 @@
+[package]
+name = "xlerobot_robot"
+description = "The Robot trait: what the control loop reads and writes, independent of real or simulated hardware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true

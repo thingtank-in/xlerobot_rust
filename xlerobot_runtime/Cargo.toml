@@ -1,0 +1,17 @@
+[package]
+name = "xlerobot_runtime"
+description = "The XLeRobot runtime binary: config, both buses, cameras, perception, coordinator, policies, safety, logging"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+toml.workspace = true
+xlerobot_bus = { path = "../xlerobot_bus" }
+xlerobot_robot = { path = "../xlerobot_robot" }

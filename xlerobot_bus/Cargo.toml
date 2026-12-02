@@ -1,0 +1,18 @@
+[package]
+name = "xlerobot_bus"
+description = "One owner per Feetech STS3215 bus on XLeRobot (arm + head, arm + wheels): rustypot transport, LeRobot calibration mapping, safety limits"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+rustypot.workspace = true
+serialport.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+xlerobot_robot = { path = "../xlerobot_robot" }

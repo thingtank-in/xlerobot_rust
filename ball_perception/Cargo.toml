@@ -1,0 +1,12 @@
+[package]
+name = "ball_perception"
+description = "Ball detection on the wrist cameras (HSV threshold, ROI, blob) and the position estimator, ported from the Python balancer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true

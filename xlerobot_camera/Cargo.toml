@@ -1,0 +1,12 @@
+[package]
+name = "xlerobot_camera"
+description = "V4L2 capture with timestamps for the XLeRobot wrist and head cameras"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
