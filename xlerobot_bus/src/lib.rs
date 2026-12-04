@@ -19,10 +19,13 @@
 //! Status: Stage 0 scaffold. The transport and the pure conversions are ported from
 //! `PrinceP/xlerobot-gravity-compensation` (Apache-2.0). The `Robot` implementation is not written yet.
 
+pub mod base;
 pub mod calib;
+pub mod owner;
 pub mod safety;
 pub mod servo;
 
 pub use calib::{Calib, MotorCalib, load_lerobot_calibration};
+pub use owner::{BusOwner, BusSnapshot, JointSample, Mode, Motor, MotorKind};
 pub use safety::Safety;
 pub use servo::{Bus, RawState, RegisterSnapshot};
