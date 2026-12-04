@@ -248,6 +248,7 @@ fn run(mut bus: Bus, motors: Vec<Motor>, safety: Safety, shared: Arc<Shared>) {
     let mut consecutive_errors = 0u32;
     let mut goal_raw: Vec<Option<i32>> = vec![None; motors.len()];
     let mut temps: Vec<Option<u8>> = vec![None; motors.len()];
+    let mut temp_strikes: Vec<u8> = vec![0; motors.len()];
     let mut temp_cursor = 0usize;
     let mut rate_window = (Instant::now(), 0u32);
     let mut rate_hz = 0.0;
@@ -263,24 +264,44 @@ fn run(mut bus: Bus, motors: Vec<Motor>, safety: Safety, shared: Arc<Shared>) {
                 consecutive_errors = 0;
                 Some(s)
             }
-            Err(_) => {
+            Err(e) => {
                 errors += 1;
                 consecutive_errors += 1;
+                if errors <= 5 || errors % 200 == 0 {
+                    eprintln!("{}: read error #{errors}: {e:#}", bus.port);
+                }
                 if consecutive_errors >= safety.max_comm_errors && mode == Mode::Enabled {
                     fault = Some(format!("{consecutive_errors} consecutive bus errors"));
                 }
                 None
             }
         };
-        // One temperature per tick, round robin: 17 motors in ~85 ms.
+        // One temperature per tick, round robin: 9 motors in ~45 ms. A single reading never
+        // trips the fault: a corrupted reply once reported a cold wheel at 65 C and cut the whole
+        // bus. Real heating is slow, so a reading that jumps more than 10 C from the last one is
+        // dropped, and the limit must be exceeded on three consecutive readings of that motor.
         if !motors.is_empty() {
-            if let Ok(t) = bus.temperature_c(ids[temp_cursor]) {
-                temps[temp_cursor] = Some(t);
-                if !safety.temperature_ok(t) && mode == Mode::Enabled {
-                    fault = Some(format!("{} at {t} C", motors[temp_cursor].name));
+            let c = temp_cursor;
+            if let Ok(t) = bus.temperature_c(ids[c]) {
+                let plausible = t <= 100 && temps[c].is_none_or(|p| t.abs_diff(p) <= 10);
+                if !plausible {
+                    eprintln!(
+                        "{}: {} reported {t} C (last {:?}), ignored",
+                        bus.port, motors[c].name, temps[c]
+                    );
+                } else {
+                    temps[c] = Some(t);
+                    if safety.temperature_ok(t) {
+                        temp_strikes[c] = 0;
+                    } else {
+                        temp_strikes[c] += 1;
+                        if temp_strikes[c] >= 3 && mode == Mode::Enabled {
+                            fault = Some(format!("{} at {t} C", motors[c].name));
+                        }
+                    }
                 }
             }
-            temp_cursor = (temp_cursor + 1) % motors.len();
+            temp_cursor = (c + 1) % motors.len();
         }
 
         // 2. Intents.

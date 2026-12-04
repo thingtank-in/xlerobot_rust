@@ -96,9 +96,13 @@ impl Robot {
         let mut mode = "idle".to_string();
         let mut seq = 0;
         let mut base = BaseState::default();
+        let mut faults = Vec::new();
         for (bus_name, o) in &self.owners {
             let s = o.snapshot();
             seq = seq.max(s.seq);
+            if let Some(f) = &s.fault {
+                faults.push(format!("{bus_name}: {f}"));
+            }
             match s.mode {
                 Mode::Fault => mode = "fault".into(),
                 Mode::Enabled if mode != "fault" => mode = "enabled".into(),
@@ -129,6 +133,7 @@ impl Robot {
             seq,
             mode,
             owner: self.owner_conn.lock().unwrap().as_ref().map(|(_, n)| n.clone()),
+            fault: (!faults.is_empty()).then(|| faults.join("; ")),
             arms,
             head,
             base,

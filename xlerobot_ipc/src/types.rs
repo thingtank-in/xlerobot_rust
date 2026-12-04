@@ -55,6 +55,10 @@ pub struct RobotState {
     pub mode: String,
     #[serde(default)]
     pub owner: Option<String>,
+    /// Why a bus is in `fault`, per bus name, e.g. `right: base_left_wheel at 66 C`. Cleared by
+    /// `robot.enable`.
+    #[serde(default)]
+    pub fault: Option<String>,
     /// Keys `left` and `right`.
     pub arms: BTreeMap<String, Vec<JointState>>,
     pub head: Vec<JointState>,
@@ -145,6 +149,7 @@ mod tests {
             seq: 1,
             mode: "enabled".into(),
             owner: Some("console".into()),
+            fault: None,
             arms,
             head: vec![],
             base: BaseState {
