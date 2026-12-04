@@ -25,4 +25,4 @@ pub mod servo;
 
 pub use calib::{Calib, MotorCalib, load_lerobot_calibration};
 pub use safety::Safety;
-pub use servo::{Bus, RawState};
+pub use servo::{Bus, RawState, RegisterSnapshot};
