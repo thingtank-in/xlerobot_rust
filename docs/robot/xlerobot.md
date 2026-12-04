@@ -1,7 +1,15 @@
 # The robot: facts the runtime depends on
 
-Measured on a MakerMods XLeRobot with a Jetson Orin Nano, 2026-11. Source: the Python balancer's notes
-(`PrinceP/xlerobot-pingpong-balance`, `docs/XLEROBOT.md`) and `PrinceP/xlerobot-gravity-compensation`.
+Measured on a MakerMods XLeRobot with a Jetson Orin Nano, 2026-11 on JetPack 6 and re-checked 2026-12-04 on JetPack 7.2.2.
+Source: the Python balancer's notes (`PrinceP/xlerobot-pingpong-balance`, `docs/XLEROBOT.md`) and
+`PrinceP/xlerobot-gravity-compensation`.
+
+## Computer
+
+Jetson Orin Nano dev kit, JetPack 7.2.2 (L4T R39.2.2, Ubuntu 24.04, kernel 6.8 tegra, Python 3.12), NVMe root,
+`MAXN_SUPER` power mode. Only this repo lives on it (`~/thingtank-in/xlerobot_rust`, built with rustup stable); training
+stays on the laptop. The user is in `dialout` for the serial ports. `xlerobot_bench` on JetPack 7.2.2 gives the same bus
+numbers as JetPack 6: 200 sync reads of 6 motors in 0.23 s, 1.16 ms per read, about 860 Hz, 0 failures, on both buses.
 
 ## Buses and motors
 
@@ -29,7 +37,10 @@ the rest pose.
 ## Cameras (Innomaker U20CAM, three on one USB 2.0 hub)
 
 - All three report the same serial number: select by USB port through `/dev/v4l/by-path`, never `/dev/videoN`.
-- Left wrist: USB port `2.4` (`/dev/v4l/by-path/platform-3610000.usb-usb-0:2.4:1.0-video-index0`). Right wrist: `2.2`.
+- Port numbers depend on the kernel. On JetPack 7.2.2 (kernel 6.8): left wrist `2.3`
+  (`/dev/v4l/by-path/platform-3610000.usb-usb-0:2.3:1.0-video-index0`), right wrist `1.1`, head `2.1`. On JetPack 6
+  (kernel 5.15) the same cables were left `2.4`, right `2.2`, head `2.1`. Re-check after any OS or hub change by covering
+  one lens and grabbing a frame from each camera (`v4l2-ctl --stream-to`); the dark frame names the covered one.
 - 640x480 MJPG. No 320x240 mode (OpenCV silently fell back to 640x360, 16:9, distorting the 4:3 image the estimator expects).
 - Buffer size 1 halves the frame rate (15 fps). Buffer 2 gives 29.6 fps on both wrist cameras at once.
 - Auto exposure's dynamic frame rate is switched off (`exposure_dynamic_framerate=0`).
