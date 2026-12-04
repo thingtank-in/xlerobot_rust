@@ -41,7 +41,10 @@ the rest pose.
   (`/dev/v4l/by-path/platform-3610000.usb-usb-0:2.3:1.0-video-index0`), right wrist `1.1`, head `2.1`. On JetPack 6
   (kernel 5.15) the same cables were left `2.4`, right `2.2`, head `2.1`. Re-check after any OS or hub change by covering
   one lens and grabbing a frame from each camera (`v4l2-ctl --stream-to`); the dark frame names the covered one.
-- 640x480 MJPG. No 320x240 mode (OpenCV silently fell back to 640x360, 16:9, distorting the 4:3 image the estimator expects).
+- 640x480 MJPG on the wrists. No 320x240 mode (OpenCV silently fell back to 640x360, 16:9, distorting the 4:3 image the estimator expects).
+- The head runs at 640x360: three 640x480 MJPG streams do not fit the USB 2.0 bus (the third camera fails with ENOSPC, "Not
+  enough bandwidth for altsetting 5", whichever camera and port). Measured 2026-12-04 on JetPack 7.2.2: all three at once then
+  stream at 29.5 fps each (`xlerobot_camera/examples/capture_bench.rs`).
 - Buffer size 1 halves the frame rate (15 fps). Buffer 2 gives 29.6 fps on both wrist cameras at once.
 - Auto exposure's dynamic frame rate is switched off (`exposure_dynamic_framerate=0`).
 - Head camera: model, depth and fps still to be checked (Stage 0).

@@ -6,16 +6,34 @@ rate_hz = 30.0
 max_temp_c = 65          # the left shoulder tripped its cut-out at 71 C holding a pose
 home_tolerance_deg = 5.0 # refuse to start if a joint cannot reach home
 
-# Which port carries what (docs/robot/xlerobot.md). Cameras by USB path: all three report the
-# same serial number.
+# Which port carries what (docs/robot/xlerobot.md).
 [arms.left]
 port = "/dev/ttyACM0"      # arm ids 1-6 + head motors 7-8
 calib_prefix = "left_arm_"
+also = ["head_"]
 bus_marker_id = 7
-camera = "/dev/v4l/by-path/platform-3610000.usb-usb-0:2.3:1.0-video-index0"
 
 [arms.right]
 port = "/dev/ttyACM1"      # arm ids 1-6 + base wheels 7-9, held stopped
 calib_prefix = "right_arm_"
+also = ["base_"]
 bus_marker_id = 9
-camera = "/dev/v4l/by-path/platform-3610000.usb-usb-0:1.1:1.0-video-index0"
+
+# Cameras by USB path: all three report the same serial number. MJPG 30 fps, 2 buffers. The head
+# runs at 640x360: three 640x480 streams do not fit the USB 2.0 bus (xlerobot_camera docs).
+[cameras.head]
+device = "/dev/v4l/by-path/platform-3610000.usb-usb-0:2.1:1.0-video-index0"
+width = 640
+height = 360
+
+[cameras.left]
+device = "/dev/v4l/by-path/platform-3610000.usb-usb-0:2.3:1.0-video-index0"
+
+[cameras.right]
+device = "/dev/v4l/by-path/platform-3610000.usb-usb-0:1.1:1.0-video-index0"
+
+# Home pose, LeRobot degrees (gripper: percent). 0 everywhere is the calibration middle: upper arm
+# up, forearm forward. Joints not listed go to 0.
+[home_deg]
+left_arm_gripper = 10.0
+right_arm_gripper = 10.0

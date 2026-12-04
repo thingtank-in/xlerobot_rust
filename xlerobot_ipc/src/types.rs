@@ -112,7 +112,7 @@ pub struct CameraInfo {
 }
 
 /// The JSON line in front of every binary frame.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct FrameHeader {
     pub id: String,
     pub seq: u64,

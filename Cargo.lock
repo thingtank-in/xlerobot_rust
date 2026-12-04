@@ -1021,6 +1021,7 @@ name = "xlerobot_ipc"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "clap",
  "serde",
  "serde_json",
 ]
@@ -1046,8 +1047,11 @@ dependencies = [
  "anyhow",
  "clap",
  "serde",
+ "serde_json",
  "toml",
  "xlerobot_bus",
+ "xlerobot_camera",
+ "xlerobot_ipc",
  "xlerobot_robot",
 ]
 

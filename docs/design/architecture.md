@@ -66,7 +66,7 @@ short window, so perception can use the head angles from the moment each frame w
 |---|---|
 | `xlerobot_robot` | The `Robot` trait: observation in (radians, loads, temperatures, timestamp), goals out, release. Both backends implement it. |
 | `xlerobot_bus` | rustypot on both ports, one thread each. Calibration mapping from the LeRobot JSON. Safety layer: joint limits, max step, temperature (65 C stop), reach check, torque off on fault. Wheels held stopped. |
-| `xlerobot_camera` | V4L2 capture with timestamps, 640x480 MJPG, buffer 2 (the settings that work on these cameras). |
+| `xlerobot_camera` | V4L2 capture with timestamps, MJPG pass-through, buffer 2, one thread per camera (wrists 640x480, head 640x360: three 640x480 streams exceed USB 2.0). |
 | `ball_perception` | Port of the Python detector (HSV threshold, ROI, connected components) and estimator (ONNX), plus the head-camera 3D position. Must match the Python output on recorded frames. |
 | `ballistic_tracker` | Kalman filter with gravity and optional drag; predicts where and when the object crosses each plane. |
 | `xlerobot_kinematics` | URDF forward kinematics, camera poses, IK for the catcher. |
@@ -75,7 +75,8 @@ short window, so perception can use the head angles from the moment each frame w
 | `coordinator` | State machine per arm, ball ownership, policy choice, head aim. |
 | `sim_backend` | The `Robot` trait for sim. MuJoCo runs in a Python process (xlerobot_rl) and serves joint states, rendered frames and the sim clock over a Unix socket; the runtime is unchanged. |
 | `xlerobot_bench` | Bus rate, loop jitter, CPU and memory on the Jetson. |
-| `xlerobot_runtime` | Wires it together: config, control socket, MCAP logging, live viewer. |
+| `xlerobot_ipc` | The control socket's protocol: JSON-RPC 2.0 over a Unix socket, a binary frame stream per camera, the Rust client every tool uses. |
+| `xlerobot_runtime` | Wires it together: config, both bus owners, cameras, the control socket, MCAP logging, live viewer. |
 
 Python stays for: training (xlerobot_rl), camera calibration, system identification and offline analysis of MCAP logs.
 

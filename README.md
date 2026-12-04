@@ -34,8 +34,10 @@ handling match the Python stack.
 
 ## Status
 
-**Stage 0: scaffolding.** Every crate compiles, has its job written at the top of `lib.rs`, and a test. The control loop is
-not written yet. The current working robot software is Python:
+**Stage 1 in progress.** `xlerobot_runtime` owns both buses (198 Hz each on the Orin) and the three cameras and serves the
+socket API from `xlerobot_ipc` (state, health, claim, enable, arm, head, base, stop, home, release, camera streams); verified
+on the robot 2026-12-04. The 30 Hz policy loop and MCAP logging are not written yet. The current working robot software
+for the ball task is Python:
 [xlerobot-pingpong-balance](https://github.com/PrinceP/xlerobot-pingpong-balance) (both arms balancing a ping-pong ball
 for 4 minutes) and [xlerobot-gravity-compensation](https://github.com/PrinceP/xlerobot-gravity-compensation) (Rust, one
 arm at a time, already on rustypot). The stages and their gates are in
@@ -47,7 +49,7 @@ arm at a time, already on rustypot). The stages and their gates are in
 |---|---|---|
 | `xlerobot_robot` | The `Robot` trait: what the loop reads and writes, real or simulated. | 1 |
 | `xlerobot_bus` | One owner per port (arm + head, arm + wheels). rustypot transport, LeRobot calibration mapping, safety limits. | 1 |
-| `xlerobot_camera` | V4L2 capture with timestamps: 640x480 MJPG, buffer 2, cameras picked by USB path. | 0 |
+| `xlerobot_camera` | V4L2 capture with timestamps: MJPG pass-through, buffer 2, cameras picked by USB path, one thread each. | 1 |
 | `ball_perception` | Ball detector and estimator, a port of the Python balancer's; must match it frame by frame. | 1 |
 | `ballistic_tracker` | Kalman filter with gravity: detections in, predicted plane crossing out. Generic. | 2 |
 | `xlerobot_kinematics` | URDF forward kinematics, camera and paddle poses, IK for the catcher. | 2 |
@@ -56,7 +58,8 @@ arm at a time, already on rustypot). The stages and their gates are in
 | `coordinator` | Per-arm state machine, ball ownership, policy choice, head aim. | 3 |
 | `sim_backend` | `Robot` over a Unix socket to a MuJoCo process, so the runtime runs unchanged in sim. | 1 |
 | `xlerobot_bench` | Bus rate and loop jitter on the Jetson; the numbers behind the design. | 0 |
-| `xlerobot_runtime` | The binary: config, buses, cameras, loop, logging. | 1 |
+| `xlerobot_ipc` | The runtime's socket protocol: JSON-RPC 2.0 lines plus a binary JPEG stream; types, framing, client, server. `examples/robotctl.rs` drives it by hand. | 1 |
+| `xlerobot_runtime` | The binary: config, buses, cameras, the socket API, loop, logging. | 1 |
 
 The generic crates use no robot- or sport-specific words and build without the `xlerobot_*` ones, so they can be released on
 their own with Python bindings. Standard formats at the edges: MCAP for logs, URDF for the robot, ONNX for policies, TOML for

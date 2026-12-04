@@ -1,6 +1,6 @@
 [package]
 name = "xlerobot_runtime"
-description = "The XLeRobot runtime binary: config, both buses, cameras, perception, coordinator, policies, safety, logging"
+description = "The XLeRobot runtime binary: config, both buses, cameras, the socket API, safety, logging"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,6 +12,9 @@ authors.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 toml.workspace = true
 xlerobot_bus = { path = "../xlerobot_bus" }
+xlerobot_camera = { path = "../xlerobot_camera" }
+xlerobot_ipc = { path = "../xlerobot_ipc" }
 xlerobot_robot = { path = "../xlerobot_robot" }

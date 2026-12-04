@@ -1,15 +1,22 @@
-//! The runtime: one process that owns both buses and the cameras, and runs perception, the
-//! coordinator, the policies and the safety layer at 30 Hz (docs/design/architecture.md).
-//! microduck calls its equivalent `robotd`.
+//! The runtime: one process that owns both buses and the cameras, serves the socket every client
+//! uses, and (Stage 1) runs the policies at 30 Hz. microduck calls its equivalent `robotd`.
 //!
-//! Today it loads the config and stops. Stage 1 wires the bus threads and the control loop.
+//! Today: both bus threads, the socket API (state, health, claim, enable, arm, head, base, stop,
+//! home, release), cameras as soon as `xlerobot_camera` capture lands. The policy loop is next.
 
+mod api;
+mod cams;
+mod robot;
+
+use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
 use clap::Parser;
 use serde::Deserialize;
 use xlerobot_bus::Safety;
+use xlerobot_ipc::server::Server;
 
 #[derive(Parser, Debug)]
 #[command(version, about = "XLeRobot runtime")]
@@ -17,29 +24,59 @@ struct Args {
     /// Runtime configuration (TOML).
     #[arg(long, default_value = "config/xlerobot.toml")]
     config: PathBuf,
+    /// Unix socket to serve. Default: /run/xlerobot/robotd.sock if writable, else ~/.xlerobot/robotd.sock.
+    #[arg(long)]
+    socket: Option<PathBuf>,
     /// Run against the sim backend instead of the serial ports.
     #[arg(long)]
     sim: bool,
 }
 
 #[derive(Debug, Deserialize)]
-struct Config {
+pub struct Config {
     /// LeRobot calibration JSON for the whole robot.
-    calibration: String,
-    rate_hz: f64,
+    pub calibration: String,
+    pub rate_hz: f64,
     #[serde(default)]
-    safety: Safety,
-    arms: std::collections::BTreeMap<String, ArmConfig>,
+    pub safety: Safety,
+    pub arms: BTreeMap<String, ArmConfig>,
+    /// Home pose per joint, degrees (gripper: percent). Missing joints go to 0.
+    #[serde(default)]
+    pub home_deg: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub cameras: BTreeMap<String, CameraEntry>,
 }
 
 #[derive(Debug, Deserialize)]
-struct ArmConfig {
-    port: String,
+pub struct ArmConfig {
+    pub port: String,
     /// Key prefix in the calibration file: `left_arm_` or `right_arm_`.
-    calib_prefix: String,
+    pub calib_prefix: String,
+    /// Other device prefixes on this bus: `head_` on the left, `base_` on the right.
+    #[serde(default)]
+    pub also: Vec<String>,
     /// Motor id that exists only on this bus, to catch swapped ttyACM ports (head 7 / wheel 9).
-    bus_marker_id: u8,
-    camera: String,
+    pub bus_marker_id: u8,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CameraEntry {
+    pub device: String,
+    #[serde(default = "d640")]
+    pub width: u32,
+    #[serde(default = "d480")]
+    pub height: u32,
+    #[serde(default = "d30")]
+    pub fps: u32,
+}
+fn d640() -> u32 {
+    640
+}
+fn d480() -> u32 {
+    480
+}
+fn d30() -> u32 {
+    30
 }
 
 fn main() -> Result<()> {
@@ -54,14 +91,17 @@ fn main() -> Result<()> {
         cfg.safety.max_temp_c,
         cfg.calibration
     );
-    for (name, arm) in &cfg.arms {
-        println!(
-            "  {name}: {} (marker id {}), camera {}, calib {}*",
-            arm.port, arm.bus_marker_id, arm.camera, arm.calib_prefix
-        );
+    if args.sim {
+        anyhow::bail!("the sim backend is not wired yet (Stage 1)");
     }
-    anyhow::bail!(
-        "the control loop is not implemented yet (Stage 1){}",
-        if args.sim { " [sim]" } else { "" }
-    );
+    let robot = Arc::new(robot::Robot::start(&cfg)?);
+    let cameras = cams::open_all(&cfg.cameras);
+    let api = Arc::new(api::Api {
+        robot,
+        cameras: Mutex::new(cameras),
+    });
+    let path = args.socket.unwrap_or_else(xlerobot_ipc::default_socket_path);
+    let server = Server::bind(&path)?;
+    println!("serving {}", server.path().display());
+    server.serve(api)
 }
