@@ -4,6 +4,9 @@
 //! robotctl state                  # one RobotState as JSON
 //! robotctl health
 //! robotctl watch --hz 5 --seconds 3
+//! robotctl stop                   # freeze goals, zero the base (no claim needed)
+//! robotctl release                # claim, torque off everywhere, base zeroed: the clean shutdown
+//! robotctl enable --on / --off    # claim, torque on (hold here) or off
 //! robotctl call robot.claim '{"name":"me"}'   # any method with raw JSON params
 //! robotctl session < script.txt  # one "method params" per line on ONE connection, so a claim
 //!                                # holds; "sleep 0.5" waits; the connection closes at EOF
@@ -40,6 +43,17 @@ enum Cmd {
         params: String,
     },
     Session,
+    /// `robot.stop`: goals frozen at the present position, base zeroed. Works without a claim.
+    Stop,
+    /// Claim, then `robot.release`: motion stopped, torque off on every joint. The arms go slack.
+    Release,
+    /// Claim, then `robot.enable`: torque on (joints hold where they are) or off.
+    Enable {
+        #[arg(long, conflicts_with = "off")]
+        on: bool,
+        #[arg(long)]
+        off: bool,
+    },
     /// Pull frames from one camera and report the rate and size.
     Frames {
         #[arg(long, default_value = "head")]
@@ -52,6 +66,18 @@ enum Cmd {
         #[arg(long)]
         save: Option<std::path::PathBuf>,
     },
+}
+
+/// Take the runtime for this connection, or say who has it.
+fn claim(c: &mut Client) -> Result<()> {
+    let r = c.claim("robotctl")?;
+    if r.get("ok") != Some(&serde_json::Value::Bool(true)) {
+        anyhow::bail!(
+            "runtime is held by {}; stop that client first (robot.stop still works from here)",
+            r.get("owner").and_then(|v| v.as_str()).unwrap_or("someone")
+        );
+    }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -81,6 +107,23 @@ fn main() -> Result<()> {
         Cmd::Call { method, params } => {
             let v: serde_json::Value = serde_json::from_str(&params)?;
             println!("{}", serde_json::to_string_pretty(&c.call(&method, v)?)?);
+        }
+        Cmd::Stop => {
+            c.stop()?;
+            println!("stopped");
+        }
+        Cmd::Release => {
+            claim(&mut c)?;
+            c.release()?;
+            println!("released: torque off everywhere");
+        }
+        Cmd::Enable { on, off } => {
+            if on == off {
+                anyhow::bail!("say --on or --off");
+            }
+            claim(&mut c)?;
+            c.enable(on)?;
+            println!("torque {}", if on { "on" } else { "off" });
         }
         Cmd::Frames {
             id,
