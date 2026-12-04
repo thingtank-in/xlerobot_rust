@@ -817,6 +817,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "xlerobot_ipc"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "xlerobot_kinematics"
 version = "0.1.0"
 dependencies = [
